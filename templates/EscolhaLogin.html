@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <style>
+         h1 {
+            color: rgb(5, 104, 170);
+            text-align: center;
+            font-size: 50px;
+        }
+        h2 {
+            color: rgb(5, 104, 170);
+            text-align: center;
+        }
+        body {
+            background-color: white;
+        }
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 50px;
+            gap: 50px;
+        }
+        nav img.logo{
+            width: 250px;
+            height: 250px;
+        }
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        a.ButtonAluno, a.ButtonProf {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 200px;
+            height: 70px;
+            background-color: white;
+            color: black;
+            border: 2px solid black;
+            border-radius: 15px;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+
+        a.ButtonAluno:hover, a.ButtonProf:hover {
+            background-color: #f0f0f0;
+            color: rgb(5, 104, 170);
+            border-color: rgb(5, 104, 170);
+        }
+    </style>
+</head>
+<body>
+    <h1>Sistema de ocorrencias</h1>
+    <h1>Seja bem vindo!</h1>
+    <h2>Por favor escolha uma forma de logar</h2>
+    <div class="container">
+            <nav>
+                <img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="logo" class="logo">
+            </nav>
+            <div class="buttons-container">
+                <a href="{{ url_for('LoginAluno') }}" class="ButtonAluno">Login Aluno</a>
+                <a href="{{ url_for('LoginProfessor') }}" class="ButtonProf">Login Professor</a>
+            </div>
+    </div>
+</body>
+</html>

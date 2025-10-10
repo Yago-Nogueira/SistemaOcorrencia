@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adicionar Alunos à Sala: {{ sala.nome }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_univap.css') }}">
+</head>
+<body>
+    <header class="main-header">
+        <img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="Logo UNIVAP" class="logo">
+        <div class="user-info">
+            Olá, {{ current_user.nome }}
+        </div>
+    </header>
+
+    <main class="content-container">
+        <h1>Adicionar Alunos à Sala: <strong>{{ sala.nome }}</strong></h1>
+        <p>Selecione os alunos que deseja adicionar a esta sala.</p>
+        
+        <form method="POST">
+            <div class="turmas-list">
+                {% if alunos %}
+                    {% for aluno in alunos %}
+                        <label class="checkbox-item" style="display: block; padding: 10px; border: 1px solid #ccc; margin-bottom: 5px; border-radius: 4px;">
+                            <input type="checkbox" name="aluno_ids" value="{{ aluno.id }}">
+                            {{ aluno.nome }} (Matrícula: {{ aluno.matricula }})
+                        </label>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty-state">Não há mais alunos disponíveis para adicionar.</p>
+                {% endif %}
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button type="submit" class="manage-button">Adicionar Selecionados</button>
+                <a href="{{ url_for('VerAlunos', sala_id=sala.id) }}" class="back-button" style="text-decoration: none; margin-left: 10px;">Cancelar</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

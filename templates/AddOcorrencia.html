@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Ocorrência - {{ aluno.nome }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_univap.css') }}">
+</head>
+<body>
+    <header class="main-header">
+        <img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="Logo UNIVAP" class="logo">
+        <div class="user-info">
+            Olá, {{ current_user.nome }}
+        </div>
+    </header>
+
+    <main class="content-container">
+        <h1>Registrar Ocorrência</h1>
+        <h2>Para o Aluno: <strong>{{ aluno.nome }}</strong> (Matrícula: {{ aluno.matricula }})</h2>
+        <h3>Sala: {{ sala.nome }}</h3>
+
+        <form method="POST" class="form-generic" style="margin-top: 20px;">
+            <div class="form-group">
+                <label for="tipo">Tipo de Ocorrência:</label>
+                <select name="tipo" id="tipo" required>
+                    <option value="" disabled selected>-- Escolha uma opção --</option>
+                    <option value="Ocorrência">Ocorrência</option>
+                    <option value="Advertência">Advertência</option>
+                    <option value="Suspensão">Suspensão</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="descricao">Descrição:</label>
+                <textarea name="descricao" id="descricao" rows="5" placeholder="Descreva detalhadamente o que aconteceu..." required></textarea>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <button type="submit" class="manage-button">Salvar Ocorrência</button>
+                <a href="{{ url_for('VerAlunos', sala_id=sala.id) }}" class="back-button" style="text-decoration: none; margin-left: 10px;">Cancelar</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

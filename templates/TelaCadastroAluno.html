@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <style>
+        h1 {
+            color: rgb(5, 104, 170);
+            text-align: center;
+        }
+        body {
+            background-color: rgb(255, 255, 255);
+        }
+        .CampForm {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .BoxCadastro {
+            width: 400px;
+            height: 605px;
+            background-color: white;
+            margin: 10px auto;
+            padding: 40px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 12px;
+        }
+        .diferenca{
+			display: none;
+        }
+        label {
+			margin-top: 0;
+            color: black;
+            font-weight: bold;
+			align-self: flex-start;
+        }
+        input[type="email"], input[type="password"], input[type="nome"], input[type="turma"], input[type="curso"], input[type="confirmSenha"], input[type="matricula"] {
+			width: 100%;
+			max-width: 320px;
+            padding: 10px;
+			margin-bottom: 0;
+            border-radius: 15px;
+            border-width: medium;
+            border-color: black;
+            text-align: center;
+        }
+        .ButtonSend{
+            width: 200px;
+            padding: 10px;
+            margin: 50px auto;
+            margin-top: 20px;
+            background-color: rgb(5, 104, 170);
+            color: white;
+            font-weight: 16px;
+            border-radius: 15px;
+            border-width: medium;
+            display: block;
+        }
+        a.ButtonVoltar{
+            width: 100px;
+            padding: 10px;
+            margin: 10px auto;
+            margin-top: 20px;
+            background-color: rgb(200, 200, 200);
+            color: black;
+            font-weight: 16px;
+            border-radius: 15px;
+            border-width: medium;
+            display: block;
+        }
+        
+        .top-right-logo {
+            position: fixed;
+            top: 1px;
+            right: 50px;
+            height: 200px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="logo" class="top-right-logo">
+    <main>
+		<h1>Cadastro Aluno</h1>
+        <div class="BoxCadastro">
+            <form method="POST" id="CadastroAluno" action="{{ url_for('CadastroAluno') }}">
+                <label for="nome">NOME:</label>
+                <input type="nome" id="nome" name="nome" placeholder="Digite seu nome">
+                <div class="diferenca"></div>
+                <label for="turma">TURMA:</label>
+                <input type="turma" id="turma" name="turma" placeholder="Digite seu turma">
+                <div class="diferenca"></div>
+                <label for="curso">CURSO:</label>
+                <input type="curso" id="curso" name="curso" placeholder="Digite seu curso">
+                <div class="diferenca"></div>
+                <label for="matricula">MATRICULA:</label>
+                <input type="matricula" id="matricula" name="matricula" placeholder="Digite sua matricula">
+                <div class="diferenca"></div>
+                <label for="password">SENHA:</label>
+                <input type="password" id="password" name="password" placeholder="Digite sua senha">
+                <div class="diferenca"></div>
+                <label for="confirmSenha">CONFIRME A SENHA:</label>
+                <input type="confirmSenha" id="confirmSenha" name="confirmSenha" placeholder="Digite seu confirmSenha">
+                <div class="diferenca"></div>
+                <button type="submit" class="ButtonSend">Entrar</button>
+                </form>
+                <a href="{{ url_for('LoginAluno') }}" class="ButtonVoltar">Voltar</a>
+        </div>
+    </main>
+    <script>
+        const form = document.getElementById('CadastroAluno');
+        const senhaInput = document.getElementById('password');
+        const confirmaSenhaInput = document.getElementById('confirmSenha');
+        function validarSenhas() {
+            if (senhaInput.value !== confirmaSenhaInput.value && confirmaSenhaInput.value !== '') {
+                confirmaSenhaInput.style.borderColor = 'red';
+            } 
+            else if (senhaInput.value === confirmaSenhaInput.value && confirmaSenhaInput.value !== '') {
+                confirmaSenhaInput.style.borderColor = 'green';
+            } 
+            else {
+                confirmaSenhaInput.style.borderColor = 'black';
+            }
+        }
+        senhaInput.addEventListener('keyup', validarSenhas);
+        confirmaSenhaInput.addEventListener('keyup', validarSenhas);
+        form.addEventListener('submit', function(event) {
+            if (senhaInput.value !== confirmaSenhaInput.value) {
+                event.preventDefault(); 
+                confirmaSenhaInput.style.borderColor = 'red';
+                confirmaSenhaInput.value = '';
+                confirmaSenhaInput.focus();
+                alert('Você digitou senhas diferentes. Digite novamente.');
+            }
+        });
+    </script>
+</body>
+</html>

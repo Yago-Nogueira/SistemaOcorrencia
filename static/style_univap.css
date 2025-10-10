@@ -1,0 +1,99 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+.main-header {
+    background-color: #005a9c;
+    padding: 10px 30px;
+    border-bottom: 3px solid #003366;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    height: 75px;
+    vertical-align: middle;
+}
+
+.user-info {
+    color: white;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.content-container {
+    padding: 30px;
+    max-width: 900px;
+    margin: 20px auto;
+}
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.content-header h1 {
+    margin: 0;
+    font-size: 1.8em;
+    color: #003366;
+}
+
+.manage-button {
+    background-color: #005a9c;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.manage-button:hover {
+    background-color: #003366;
+}
+
+.turmas-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.turmas-list li {
+    background-color: white;
+    margin-bottom: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.turmas-list li a {
+    display: block;
+    padding: 15px 20px;
+    text-decoration: none;
+    color: #333;
+    font-size: 1.1em;
+    transition: background-color 0.2s ease;
+}
+
+.turmas-list li a:hover {
+    background-color: #f9f9f9;
+}
+
+.turmas-list li.empty-state {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: #666;
+    padding: 15px 0;
+    font-style: italic;
+}

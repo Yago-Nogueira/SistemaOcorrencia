@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Adicionar Sala</title>
+    <style>
+        h1 {
+           color: rgb(5, 104, 170);
+           text-align: center;
+           font-size: 50px;
+       }
+       body {
+           background-color: white;
+           font-family: Arial, sans-serif;
+       }
+       .BoxSala {
+            width: 400px;
+            background-color: #f9f9f9;
+            margin: 20px auto;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+       input[type="text"]{
+            width: 100%;
+            max-width: 320px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            text-align: center;
+            font-size: 1em;
+        }
+        .ButtonSend, .ButtonVoltar {
+            width: 220px;
+            padding: 12px;
+            margin-top: 15px;
+            background-color: rgb(5, 104, 170);
+            color: white;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .ButtonSend:hover, .ButtonVoltar:hover {
+            background-color: #003366;
+        }
+        label {
+            color: black;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Adicionar Sala</h1>
+
+        <form method="POST" action="{{ url_for('AdicionarSala') }}">
+            <div class="BoxSala">
+                <label for="nome_sala">Nome da Sala:</label>
+                <input type="text" id="nome_sala" name="nome_sala" placeholder="Ex: Laboratório de Redes" required>
+                
+                <button type="submit" class="ButtonSend">Adicionar</button>
+                
+                <button type="button" href="{{ url_for('MinhasTurmas') }}'">Voltar</pre>
+            </div>
+        </form>
+    </main>
+</body>
+</html>
