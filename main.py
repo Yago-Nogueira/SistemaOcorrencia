@@ -1,3 +1,7 @@
+import hmac
+import os
+import secrets
+
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_login import LoginManager, login_user, UserMixin, login_required, current_user
 import mysql.connector
@@ -6,7 +10,11 @@ from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = '1234'
+# Em produção, defina SECRET_KEY no ambiente. Sem ela, uma chave aleatória é
+# criada a cada execução e as sessões são encerradas quando o servidor reinicia.
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+# Código exigido no cadastro de professores. Sem ele, o cadastro fica desativado.
+app.config['CODIGO_PROFESSOR'] = os.environ.get('CODIGO_PROFESSOR', '')
 lm = LoginManager(app)
 lm.login_view = 'EscolherLogin' 
 
@@ -56,10 +64,10 @@ def load_user(user_id):
 def conectar():
     try:
         connection = mysql.connector.connect(
-            host="127.0.0.1",
-            user="root",
-            password="",
-            database="OcorrenciasdaEscola"
+            host=os.environ.get('DB_HOST', '127.0.0.1'),
+            user=os.environ.get('DB_USER', 'root'),
+            password=os.environ.get('DB_PASSWORD', ''),
+            database=os.environ.get('DB_NAME', 'OcorrenciasdaEscola')
         )
         if connection.is_connected():
             cursor = connection.cursor()
@@ -126,6 +134,12 @@ def CadastroProfessor():
         telefone = request.form['telefone']
         senha_pura = request.form['password']
 
+        codigo_esperado = app.config['CODIGO_PROFESSOR']
+        codigo_informado = request.form.get('codigo', '')
+        if not codigo_esperado or not hmac.compare_digest(codigo_informado.encode(), codigo_esperado.encode()):
+            flash("Código de professor inválido. Solicite o código à escola.", "danger")
+            return redirect(url_for('CadastroProfessor'))
+
         senha_hash = generate_password_hash(senha_pura)
 
         conn = conectar()
@@ -154,16 +168,15 @@ def LoginAluno():
             aluno_db = cursor.fetchone()
             conn.close()
 
-            if aluno_db:
-                check_result = check_password_hash(aluno_db['senha'], senha_digitada)
+            if aluno_db and check_password_hash(aluno_db['senha'], senha_digitada):
+                aluno_logado = Aluno(id=aluno_db['id'], matricula=aluno_db['matricula'], nome=aluno_db['nome'])
+                login_user(aluno_logado)
+                return redirect(url_for('MinhasOcorrencias'))
 
-                if check_result:
-                    aluno_logado = Aluno(id=aluno_db['id'], matricula=aluno_db['matricula'], nome=aluno_db['nome'])
-                    login_user(aluno_logado)
-                    return redirect(url_for('MinhasOcorrencias'))
-                else:
-                    return redirect(url_for('LoginAluno'))
-
+            flash("Matrícula ou senha incorreta.", "danger")
+        else:
+            flash("Não foi possível conectar ao banco de dados.", "danger")
+        return redirect(url_for('LoginAluno'))
 
 
 @app.route('/TelaLoginProfessor', methods=['GET', 'POST'])
@@ -174,6 +187,7 @@ def LoginProfessor():
         email = request.form['email']
         senha_digitada = request.form['password']
 
+        professor_db = None
         conn = conectar()
         if conn:
             cursor = conn.cursor(dictionary=True)
@@ -186,6 +200,7 @@ def LoginProfessor():
             login_user(professor_logado)
             return redirect(url_for('MinhasTurmas'))
         else:
+            flash("E-mail ou senha incorretos.", "danger")
             return redirect(url_for('LoginProfessor'))
         
 @app.route('/Turmas')
@@ -397,4 +412,4 @@ def MinhasOcorrencias():
 
     
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1')

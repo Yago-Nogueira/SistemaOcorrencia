@@ -93,6 +93,9 @@
     <main>
         <h1>Login Aluno</h1>
         <h1>Seja bem vindo!</h1>
+        {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+        <p role="alert" style="color: #b00020; text-align: center; font-weight: bold;">{{ mensagem }}</p>
+        {% endfor %}
         <div class="BoxLogin">
             <form method="POST" action="{{ url_for('LoginAluno') }}">
             <label for="matricula">Matrícula:</label>

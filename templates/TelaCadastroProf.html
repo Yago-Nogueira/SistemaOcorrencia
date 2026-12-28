@@ -16,7 +16,7 @@
         }
         .BoxCadastro {
             width: 400px;
-            height: 605px;
+            min-height: 605px;
             background-color: white;
             margin: 100px auto;
             padding: 40px;
@@ -82,6 +82,9 @@
 	<img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="logo" class="top-right-logo">
     <main>
 		<h1>Cadastro Professor</h1>
+        {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+        <p role="alert" style="color: #b00020; text-align: center; font-weight: bold;">{{ mensagem }}</p>
+        {% endfor %}
         <div class="BoxCadastro">
             <form method="POST" id="CadastroProf" action="{{ url_for('CadastroProfessor') }}">
             <label for="nome">NOME:</label>
@@ -98,6 +101,9 @@
             <div class="diferenca"></div>
             <label for="turma">TURMA:</label>
             <input type="text" id="turma" name="turma" placeholder="Ex: 3A, 2B" required>
+            <div class="diferenca"></div>
+            <label for="codigo">CÓDIGO DE PROFESSOR:</label>
+            <input type="password" id="codigo" name="codigo" placeholder="Código fornecido pela escola" required>
             <div class="diferenca"></div>
             <label for="password">SENHA:</label>
             <input type="password" id="password" name="password" placeholder="Digite sua senha">

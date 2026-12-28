@@ -1,4 +1,4 @@
-CREATE DATABASE OcorrenciasdaEscola;
+CREATE DATABASE IF NOT EXISTS OcorrenciasdaEscola;
 USE OcorrenciasdaEscola;
 
 CREATE TABLE IF NOT EXISTS turmas (
@@ -59,11 +59,3 @@ CREATE TABLE IF NOT EXISTS ocorrencias (
     FOREIGN KEY (aluno_id) REFERENCES alunos(id),
     FOREIGN KEY (professor_id) REFERENCES professores(id)
 );
-
-select * from alunos;
-select * from professores;
-DROP DATABASE OcorrenciasdaEscola;
-DESCRIBE alunos;
-TRUNCATE TABLE alunos;
-TRUNCATE TABLE alunos;
-DESCRIBE salas;
