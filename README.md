@@ -20,7 +20,7 @@ Python, Flask, Flask-Login, Jinja2, MySQL, HTML, CSS e JavaScript.
 
 Requisitos: Python 3 e MySQL.
 
-1. Crie o banco executando o script `Feiratecnicadb.sql` no MySQL.
+1. Crie o banco executando o script `banco.sql` no MySQL.
 2. Instale as dependências:
 
    ```bash
@@ -51,4 +51,5 @@ Requisitos: Python 3 e MySQL.
 
 - Proteção contra CSRF nos formulários
 - Validação dos dados também no servidor
+- Opção de sair da conta
 - Testes automatizados

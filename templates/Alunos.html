@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,21 +36,21 @@
   <main class="content-container">
     <div class="content-header">
       <h1>Alunos da Sala: {{ sala.nome }}</h1>
-      <a href="{{ url_for('AdicionarAluno', sala_id=sala.id) }}" class="manage-button">Adicionar Alunos</a>
+      <a href="{{ url_for('adicionar_aluno', sala_id=sala.id) }}" class="manage-button">Adicionar Alunos</a>
     </div>
 
     <ul class="turmas-list">
       {% if alunos %}
         {% for aluno in alunos %}
           <li>
-               <a href="{{ url_for('RegistrarOcorrencia', sala_id=sala.id, aluno_id=aluno.id) }}">{{ aluno.nome }} - Matrícula: {{ aluno.matricula }}</a>
+               <a href="{{ url_for('registrar_ocorrencia', sala_id=sala.id, aluno_id=aluno.id) }}">{{ aluno.nome }} - Matrícula: {{ aluno.matricula }}</a>
           </li>
         {% endfor %}
       {% else %}
         <li class="empty-state">Nenhum aluno cadastrado nesta sala ainda.</li>
       {% endif %}
     </ul>
-    <a href="{{ url_for('MinhasTurmas') }}" style="display: inline-block; margin-top: 20px;">&larr; Voltar para Minhas Salas</a>
+    <a href="{{ url_for('minhas_turmas') }}" style="display: inline-block; margin-top: 20px;">&larr; Voltar para Minhas Salas</a>
   </main>
 </body>
 </html>

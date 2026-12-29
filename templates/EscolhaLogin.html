@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Ocorrências</title>
     <style>
          h1 {
             color: rgb(5, 104, 170);
@@ -54,16 +57,16 @@
     </style>
 </head>
 <body>
-    <h1>Sistema de ocorrencias</h1>
-    <h1>Seja bem vindo!</h1>
-    <h2>Por favor escolha uma forma de logar</h2>
+    <h1>Sistema de Ocorrências</h1>
+    <h1>Seja bem-vindo!</h1>
+    <h2>Escolha como deseja entrar</h2>
     <div class="container">
             <nav>
-                <img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="logo" class="logo">
+                <img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="Logo UNIVAP" class="logo">
             </nav>
             <div class="buttons-container">
-                <a href="{{ url_for('LoginAluno') }}" class="ButtonAluno">Login Aluno</a>
-                <a href="{{ url_for('LoginProfessor') }}" class="ButtonProf">Login Professor</a>
+                <a href="{{ url_for('login_aluno') }}" class="ButtonAluno">Sou aluno</a>
+                <a href="{{ url_for('login_professor') }}" class="ButtonProf">Sou professor</a>
             </div>
     </div>
 </body>

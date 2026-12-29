@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login do Aluno</title>
     <style>
         h1 {
             color: rgb(5, 104, 170);
@@ -32,6 +35,7 @@
             display: none;
         }
         label {
+            display: block;
             margin-top: 0;
             color: black;
             font-weight: bold;
@@ -66,6 +70,8 @@
             display: block;
         }
         a.ButtonVoltar{
+            text-align: center;
+            text-decoration: none;
             width: 200px;
             padding: 10px;
             margin: 10px auto;
@@ -76,7 +82,6 @@
             border-radius: 15px;
             border-width: medium;
             display: block;
-            text-align: center;
             text-decoration: none;
         }
         .top-right-logo {
@@ -89,15 +94,15 @@
     </style>
 </head>
 <body>
-    <img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="logo" class="top-right-logo">
+    <img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="Logo UNIVAP" class="top-right-logo">
     <main>
-        <h1>Login Aluno</h1>
-        <h1>Seja bem vindo!</h1>
+        <h1>Login do Aluno</h1>
+        <h1>Seja bem-vindo!</h1>
         {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
         <p role="alert" style="color: #b00020; text-align: center; font-weight: bold;">{{ mensagem }}</p>
         {% endfor %}
         <div class="BoxLogin">
-            <form method="POST" action="{{ url_for('LoginAluno') }}">
+            <form method="POST" action="{{ url_for('login_aluno') }}">
             <label for="matricula">Matrícula:</label>
             <input type="text" id="matricula" name="matricula" placeholder="Digite sua matrícula">
             <div class="diferenca"></div>
@@ -107,9 +112,9 @@
             <button class="ButtonSend">Entrar</button>
             </form>
             <div class="CampForm">
-                <h3>Não tem uma conta? <a href="{{ url_for('CadastroAluno') }}">Cadastre-se</a></h3>
+                <h3>Não tem uma conta? <a href="{{ url_for('cadastro_aluno') }}">Cadastre-se</a></h3>
             </div>
-            <a href="{{ url_for('EscolherLogin') }}" class="ButtonVoltar">Voltar</a>
+            <a href="{{ url_for('escolher_login') }}" class="ButtonVoltar">Voltar</a>
         </div>
     </main>
 </body>

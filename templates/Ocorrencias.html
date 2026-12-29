@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -34,7 +34,7 @@
       </div>
     </header>
 
-    <form method="GET" action="{{ url_for('MinhasOcorrencias') }}" class="mb-4">
+    <form method="GET" action="{{ url_for('minhas_ocorrencias') }}" class="mb-4">
       <div class="card p-3 shadow-sm">
         <div class="row g-2">
           <div class="col-md-4">
@@ -62,7 +62,7 @@
           </div>
         </div>
         <div class="text-end mt-2">
-            <a href="{{ url_for('MinhasOcorrencias') }}" class="btn btn-sm btn-secondary">Limpar Filtros</a>
+            <a href="{{ url_for('minhas_ocorrencias') }}" class="btn btn-sm btn-secondary">Limpar Filtros</a>
             <button type="submit" class="btn btn-sm btn-primary">Aplicar Filtros</button>
         </div>
       </div>
@@ -78,7 +78,7 @@
           }.get(oc.tipo, '#6c757d') %}
           
           <div class="col-12">
-            <div class="card p-3 shadow-sm card-occ" style="border-left-color: '{{ card_color }}';">
+            <div class="card p-3 shadow-sm card-occ" style="border-left-color: {{ card_color }};">
               <div class="d-flex justify-content-between align-items-start">
                 <div>
                   <div class="fw-bold">{{ oc.tipo }}</div>

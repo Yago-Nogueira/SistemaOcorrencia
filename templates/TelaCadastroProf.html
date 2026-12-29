@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Professor</title>
     <style>
         h1 {
             color: rgb(5, 104, 170);
@@ -29,12 +32,13 @@
 			display: none;
         }
         label {
+            display: block;
 			margin-top: 0;
             color: black;
             font-weight: bold;
 			align-self: flex-start;
         }
-        input[type="text"], input[type="email"], input[type="password"], input[type="nome"], input[type="disciplina"], input[type="tel"], input[type="confirmSenha"] {
+        input[type="text"], input[type="email"], input[type="password"], input[type="tel"] {
 			width: 100%;
 			max-width: 320px;
             padding: 10px;
@@ -57,6 +61,8 @@
             display: block;
         }
         .ButtonVoltar{
+            text-align: center;
+            text-decoration: none;
             width: 200px;
             padding: 10px;
             margin: 50px auto;
@@ -67,7 +73,6 @@
             border-radius: 15px;
             border-width: medium;
             display: block;
-            text-align: center;
         }
 		.top-right-logo {
 			position: fixed;
@@ -79,41 +84,38 @@
     </style>
 </head>
 <body>
-	<img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="logo" class="top-right-logo">
+	<img src="{{ url_for('static', filename='ImagemUnivap.png') }}" alt="Logo UNIVAP" class="top-right-logo">
     <main>
-		<h1>Cadastro Professor</h1>
+		<h1>Cadastro de Professor</h1>
         {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
         <p role="alert" style="color: #b00020; text-align: center; font-weight: bold;">{{ mensagem }}</p>
         {% endfor %}
         <div class="BoxCadastro">
-            <form method="POST" id="CadastroProf" action="{{ url_for('CadastroProfessor') }}">
+            <form method="POST" id="CadastroProf" action="{{ url_for('cadastro_professor') }}">
             <label for="nome">NOME:</label>
-            <input type="nome" id="nome" name="nome" placeholder="Digite seu nome">
+            <input type="text" id="nome" name="nome" placeholder="Digite seu nome" required>
             <div class="diferenca"></div>
             <label for="disciplina">DISCIPLINA:</label>
             <input type="text" id="disciplina" name="disciplina" placeholder="Digite a disciplina" required>
             <div class="diferenca"></div>
-            <label for="email">EMAIL:</label>
-            <input type="email" id="email" name="email" placeholder="Digite seu email">
+            <label for="email">E-MAIL:</label>
+            <input type="email" id="email" name="email" placeholder="Digite seu e-mail" required>
             <div class="diferenca"></div>
             <label for="telefone">TELEFONE:</label>
             <input type="tel" id="telefone" name="telefone" placeholder="Digite seu telefone">
-            <div class="diferenca"></div>
-            <label for="turma">TURMA:</label>
-            <input type="text" id="turma" name="turma" placeholder="Ex: 3A, 2B" required>
             <div class="diferenca"></div>
             <label for="codigo">CÓDIGO DE PROFESSOR:</label>
             <input type="password" id="codigo" name="codigo" placeholder="Código fornecido pela escola" required>
             <div class="diferenca"></div>
             <label for="password">SENHA:</label>
-            <input type="password" id="password" name="password" placeholder="Digite sua senha">
+            <input type="password" id="password" name="password" placeholder="Digite sua senha" required>
             <div class="diferenca"></div>
             <label for="confirmSenha">CONFIRME A SENHA:</label>
-            <input type="password" id="confirmSenha" name="confirmSenha" placeholder="Digite seu confirmSenha">
+            <input type="password" id="confirmSenha" name="confirmSenha" placeholder="Digite a senha novamente" required>
             <div class="diferenca"></div>
-            <button class="ButtonSend">Entrar</button>
+            <button class="ButtonSend">Cadastrar</button>
             </form>
-            <a href="{{ url_for('LoginProfessor') }}" class="ButtonVoltar">Voltar</a>
+            <a href="{{ url_for('login_professor') }}" class="ButtonVoltar">Voltar</a>
         </div>
     </main>
     <script>

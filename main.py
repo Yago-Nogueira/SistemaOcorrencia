@@ -16,7 +16,7 @@ app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
 # Código exigido no cadastro de professores. Sem ele, o cadastro fica desativado.
 app.config['CODIGO_PROFESSOR'] = os.environ.get('CODIGO_PROFESSOR', '')
 lm = LoginManager(app)
-lm.login_view = 'EscolherLogin' 
+lm.login_view = 'escolher_login'
 
 class Professor(UserMixin):
     def __init__(self, id, nome):
@@ -69,27 +69,19 @@ def conectar():
             password=os.environ.get('DB_PASSWORD', ''),
             database=os.environ.get('DB_NAME', 'OcorrenciasdaEscola')
         )
-        if connection.is_connected():
-            cursor = connection.cursor()
-            cursor.execute("SELECT DATABASE();")
-            banco = cursor.fetchone()
-            print(f"✅ Conectado ao banco: {banco[0]}")
-            return connection
-        else:
-            print("❌ Falha na conexão com o banco.")
-            return None
+        return connection
     except Error as erro:
-        print(f"❌ Erro na conexão: {erro}")
+        app.logger.error("Erro na conexão com o banco: %s", erro)
         return None
 
 
 @app.route('/', methods=['GET'])
-def EscolherLogin():
+def escolher_login():
         return render_template('EscolhaLogin.html')
         
 
 @app.route('/TelaCadastroAluno',methods=['GET', 'POST'])
-def CadastroAluno():
+def cadastro_aluno():
     if request.method == 'GET':
         return render_template('TelaCadastroAluno.html')
 
@@ -114,16 +106,21 @@ def CadastroAluno():
             else:
                 cursor.execute("INSERT INTO turmas (nome) VALUES (%s)", (turma,))
                 turma_id_final = cursor.lastrowid
-            cursor.execute(
-                "INSERT INTO alunos (nome, matricula, curso, senha, turma_id) VALUES (%s, %s, %s, %s, %s)",
-                (nome, matricula, curso, senha_hash, turma_id_final)
-            )
-            conn.commit()
-            conn.close()
-        return redirect(url_for('LoginAluno'))
+            try:
+                cursor.execute(
+                    "INSERT INTO alunos (nome, matricula, curso, senha, turma_id) VALUES (%s, %s, %s, %s, %s)",
+                    (nome, matricula, curso, senha_hash, turma_id_final)
+                )
+                conn.commit()
+            except mysql.connector.IntegrityError:
+                flash("Esta matrícula já está cadastrada.", "danger")
+                return redirect(url_for('cadastro_aluno'))
+            finally:
+                conn.close()
+        return redirect(url_for('login_aluno'))
     
 @app.route('/TelaCadastroProfessor', methods=['GET', 'POST'])
-def CadastroProfessor():
+def cadastro_professor():
     if request.method == 'GET':
         return render_template('TelaCadastroProf.html')
 
@@ -138,23 +135,28 @@ def CadastroProfessor():
         codigo_informado = request.form.get('codigo', '')
         if not codigo_esperado or not hmac.compare_digest(codigo_informado.encode(), codigo_esperado.encode()):
             flash("Código de professor inválido. Solicite o código à escola.", "danger")
-            return redirect(url_for('CadastroProfessor'))
+            return redirect(url_for('cadastro_professor'))
 
         senha_hash = generate_password_hash(senha_pura)
 
         conn = conectar()
         if conn:
             cursor = conn.cursor()
-            cursor.execute(
-                "INSERT INTO professores (nome, disciplina, email, telefone, senha) VALUES (%s, %s, %s, %s, %s)",
-                (nome, disciplina, email, telefone, senha_hash)
-            )
-            conn.commit()
-            conn.close()
-        return redirect(url_for('LoginProfessor'))
+            try:
+                cursor.execute(
+                    "INSERT INTO professores (nome, disciplina, email, telefone, senha) VALUES (%s, %s, %s, %s, %s)",
+                    (nome, disciplina, email, telefone, senha_hash)
+                )
+                conn.commit()
+            except mysql.connector.IntegrityError:
+                flash("Este e-mail já está cadastrado.", "danger")
+                return redirect(url_for('cadastro_professor'))
+            finally:
+                conn.close()
+        return redirect(url_for('login_professor'))
 
 @app.route('/TelaLoginAluno', methods=['GET', 'POST'])
-def LoginAluno():
+def login_aluno():
     if request.method == 'GET':
         return render_template('TelaLoginAluno.html')
     elif request.method == 'POST':
@@ -171,16 +173,16 @@ def LoginAluno():
             if aluno_db and check_password_hash(aluno_db['senha'], senha_digitada):
                 aluno_logado = Aluno(id=aluno_db['id'], matricula=aluno_db['matricula'], nome=aluno_db['nome'])
                 login_user(aluno_logado)
-                return redirect(url_for('MinhasOcorrencias'))
+                return redirect(url_for('minhas_ocorrencias'))
 
             flash("Matrícula ou senha incorreta.", "danger")
         else:
             flash("Não foi possível conectar ao banco de dados.", "danger")
-        return redirect(url_for('LoginAluno'))
+        return redirect(url_for('login_aluno'))
 
 
 @app.route('/TelaLoginProfessor', methods=['GET', 'POST'])
-def LoginProfessor():
+def login_professor():
     if request.method == 'GET':
         return render_template('TelaLoginProf.html')
     elif request.method == 'POST':
@@ -198,16 +200,16 @@ def LoginProfessor():
         if professor_db and check_password_hash(professor_db['senha'], senha_digitada):
             professor_logado = Professor(id=professor_db['id'], nome=professor_db['nome'])
             login_user(professor_logado)
-            return redirect(url_for('MinhasTurmas'))
+            return redirect(url_for('minhas_turmas'))
         else:
             flash("E-mail ou senha incorretos.", "danger")
-            return redirect(url_for('LoginProfessor'))
+            return redirect(url_for('login_professor'))
         
 @app.route('/Turmas')
 @login_required
-def MinhasTurmas():
+def minhas_turmas():
     if not isinstance(current_user, Professor):
-        return redirect(url_for('EscolherLogin'))
+        return redirect(url_for('escolher_login'))
 
     conn = conectar()
     if not conn:
@@ -228,15 +230,15 @@ def MinhasTurmas():
 
 @app.route('/AddSala', methods=['GET', 'POST'])
 @login_required
-def AdicionarSala():
+def adicionar_sala():
     if not isinstance(current_user, Professor):
-        return redirect(url_for('EscolherLogin'))
+        return redirect(url_for('escolher_login'))
 
     if request.method == 'POST':
         nome_sala = request.form.get('nome_sala')
 
         if not nome_sala:
-            return redirect(url_for('AdicionarSala'))
+            return redirect(url_for('adicionar_sala'))
 
         conn = conectar()
         if conn:
@@ -252,15 +254,15 @@ def AdicionarSala():
             finally:
                 conn.close()
         
-        return redirect(url_for('MinhasTurmas'))
+        return redirect(url_for('minhas_turmas'))
 
     return render_template('AddSala.html')
 
 @app.route('/sala/<int:sala_id>')
 @login_required
-def VerAlunos(sala_id):
+def ver_alunos(sala_id):
     if not isinstance(current_user, Professor):
-        return redirect(url_for('EscolherLogin'))
+        return redirect(url_for('escolher_login'))
 
     conn = conectar()
     if not conn:
@@ -272,21 +274,21 @@ def VerAlunos(sala_id):
     sala = cursor.fetchone()
     
     if not sala:
-        return redirect(url_for('MinhasTurmas'))
+        return redirect(url_for('minhas_turmas'))
         
     cursor.execute("""SELECT a.id, a.nome, a.matricula FROM alunos a JOIN alunos_salas als ON a.id = als.aluno_id WHERE als.sala_id = %s ORDER BY a.nome """, (sala_id,))
-    Alunos = cursor.fetchall()
+    alunos = cursor.fetchall()
     
     conn.close()
     
-    return render_template('Alunos.html', sala=sala, alunos=Alunos)
+    return render_template('Alunos.html', sala=sala, alunos=alunos)
 
 
 @app.route('/sala/<int:sala_id>/adicionar', methods=['GET', 'POST'])
 @login_required
-def AdicionarAluno(sala_id):
+def adicionar_aluno(sala_id):
     if not isinstance(current_user, Professor):
-        return redirect(url_for('EscolherLogin'))
+        return redirect(url_for('escolher_login'))
 
     conn = conectar()
     if not conn:
@@ -297,7 +299,7 @@ def AdicionarAluno(sala_id):
     sala = cursor.fetchone()
     if not sala:
         conn.close()
-        return redirect(url_for('MinhasTurmas'))
+        return redirect(url_for('minhas_turmas'))
 
     if request.method == 'POST':
         ids_alunos_selecionados = request.form.getlist('aluno_ids')
@@ -306,7 +308,7 @@ def AdicionarAluno(sala_id):
             cursor.executemany("INSERT IGNORE INTO alunos_salas (sala_id, aluno_id) VALUES (%s, %s)", dados_para_inserir)
             conn.commit()
         conn.close()
-        return redirect(url_for('VerAlunos', sala_id=sala_id))
+        return redirect(url_for('ver_alunos', sala_id=sala_id))
 
     cursor.execute("""SELECT id, nome, matricula FROM alunos WHERE id NOT IN (SELECT aluno_id FROM alunos_salas WHERE sala_id = %s) ORDER BY nome """, (sala_id,))
     alunos_disponiveis = cursor.fetchall()
@@ -317,9 +319,9 @@ def AdicionarAluno(sala_id):
 
 @app.route('/sala/<int:sala_id>/aluno/<int:aluno_id>/ocorrencia', methods=['GET', 'POST'])
 @login_required
-def RegistrarOcorrencia(sala_id, aluno_id):
+def registrar_ocorrencia(sala_id, aluno_id):
     if not isinstance(current_user, Professor):
-        return redirect(url_for('EscolherLogin'))
+        return redirect(url_for('escolher_login'))
 
     conn = conectar()
     if not conn:
@@ -330,13 +332,13 @@ def RegistrarOcorrencia(sala_id, aluno_id):
     sala = cursor.fetchone()
     if not sala:
         conn.close()
-        return redirect(url_for('MinhasTurmas'))
+        return redirect(url_for('minhas_turmas'))
 
     cursor.execute("SELECT id, nome, matricula FROM alunos WHERE id = %s", (aluno_id,))
     aluno = cursor.fetchone()
     if not aluno:
         conn.close()
-        return redirect(url_for('VerAlunos', sala_id=sala_id))
+        return redirect(url_for('ver_alunos', sala_id=sala_id))
 
     if request.method == 'POST':
         tipo_ocorrencia = request.form.get('tipo')
@@ -348,20 +350,20 @@ def RegistrarOcorrencia(sala_id, aluno_id):
             return render_template('AddOcorrencia.html', sala=sala, aluno=aluno)
         
 
-        cursor.execute("""INSERT INTO ocorrencias (aluno_id, professor_id, data, tipo, descricao)VALUES (%s, %s, %s, %s, %s)""", (aluno['id'], current_user.id, data_atual, tipo_ocorrencia, descricao))
+        cursor.execute("""INSERT INTO ocorrencias (aluno_id, professor_id, data, tipo, descricao) VALUES (%s, %s, %s, %s, %s)""", (aluno['id'], current_user.id, data_atual, tipo_ocorrencia, descricao))
         conn.commit()
         conn.close()
         
-        return redirect(url_for('VerAlunos', sala_id=sala_id))
+        return redirect(url_for('ver_alunos', sala_id=sala_id))
 
     conn.close()
     return render_template('AddOcorrencia.html', sala=sala, aluno=aluno)
 
 @app.route('/Ocorrencias')
 @login_required
-def MinhasOcorrencias():
+def minhas_ocorrencias():
     if not isinstance(current_user, Aluno):
-        return redirect(url_for('EscolherLogin'))
+        return redirect(url_for('escolher_login'))
 
     conn = conectar()
     if not conn:

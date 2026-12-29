@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Minhas Turmas - UNIVAP</title>
+  <title>Minhas Salas - UNIVAP</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style_univap.css') }}">
    <style>
     .turmas-list li a {
@@ -36,20 +36,20 @@
   <main class="content-container">
     <div class="content-header">
   <h1>Minhas Salas</h1>
-  <a href="{{ url_for('AdicionarSala') }}" class="manage-button">Adicionar Nova Sala</a>
+  <a href="{{ url_for('adicionar_sala') }}" class="manage-button">Adicionar Nova Sala</a>
 </div>
     <ul class="turmas-list">
       {% if salas %}
         {% for sala in salas %}
           <li>
-            <a href="{{ url_for('VerAlunos', sala_id=sala.id) }}">{{ sala.nome }}</a>
+            <a href="{{ url_for('ver_alunos', sala_id=sala.id) }}">{{ sala.nome }}</a>
           </li>
         {% endfor %}
       {% else %}
         <li class="empty-state">Você ainda não cadastrou nenhuma sala.</li>
       {% endif %}
     </ul>
-    <a href="{{ url_for('LoginProfessor') }}">Voltar</a>
+    <a href="{{ url_for('login_professor') }}">Voltar</a>
 </main>
 </body>
 </html>
